@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Suppliers{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Add Supplier</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Supplier Name *</label>
+                        <input type="text" name="name" class="form-control" placeholder="Company name..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Phone *</label>
+                        <input type="text" name="phone" class="form-control" placeholder="Phone number..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="Email address...">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Address</label>
+                        <textarea name="address" class="form-control" rows="3" placeholder="Full address..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-circle me-2"></i>Add Supplier
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-truck me-2"></i>All Suppliers</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead style="background:#f5f5f5;">
+                            <tr>
+                                <th class="ps-4">Name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for supplier in suppliers %}
+                            <tr>
+                                <td class="ps-4 fw-semibold">{{ supplier.name }}</td>
+                                <td>{{ supplier.phone }}</td>
+                                <td>{{ supplier.email|default:"—" }}</td>
+                                <td>{{ supplier.address|default:"—" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox me-2"></i>No suppliers yet!
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

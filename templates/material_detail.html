@@ -1,0 +1,133 @@
+{% extends 'base.html' %} 
+
+{% block page_title %}{{ material.name }}{% endblock %} 
+
+{% block content %}
+<div class="row">
+  <!-- Material Info -->
+  <div class="col-md-5">
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        {% if material.photo %}
+        <img
+          src="{{ material.photo.url }}"
+          class="w-100 mb-4"
+          style="border-radius: 12px; object-fit: cover; max-height: 250px"
+        />
+        {% else %}
+        <div
+          class="w-100 mb-4 d-flex align-items-center justify-content-center"
+          style="height: 200px; background: #f5f5f5; border-radius: 12px"
+        >
+          <i class="bi bi-box text-muted" style="font-size: 60px"></i>
+        </div>
+        {% endif %}
+
+        <h4 class="fw-bold">{{ material.name }}</h4>
+        <span class="badge bg-secondary mb-3"
+          >{{ material.get_category_display }}</span
+        >
+
+        <table class="table table-borderless">
+          <tr>
+            <td class="text-muted">Quantity</td>
+            <td class="fw-semibold">
+              {{ material.quantity }} {{ material.unit }}
+            </td>
+          </tr>
+          <tr>
+            <td class="text-muted">Min Stock</td>
+            <td class="fw-semibold">
+              {{ material.minimum_stock }} {{ material.unit }}
+            </td>
+          </tr>
+          <tr>
+            <td class="text-muted">Cost/Unit</td>
+            <td class="fw-semibold">₹{{ material.cost_per_unit }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Location</td>
+            <td class="fw-semibold">{{ material.location|default:"—" }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Supplier</td>
+            <td class="fw-semibold">
+              {{ material.supplier.name|default:"—" }}
+            </td>
+          </tr>
+          <tr>
+            <td class="text-muted">Status</td>
+            <td>
+              {% if material.quantity <= material.minimum_stock %}
+              <span class="badge bg-danger">Low Stock!</span>
+              {% else %}
+              <span class="badge bg-success">In Stock</span>
+              {% endif %}
+            </td>
+          </tr>
+        </table>
+
+        {% if material.description %}
+        <p class="text-muted mt-2">{{ material.description }}</p>
+        {% endif %} {% if request.user.is_staff %}
+        <a
+          href="{% url 'material_edit' material.pk %}"
+          class="btn btn-primary w-100 mt-2"
+        >
+          <i class="bi bi-pencil me-2"></i>Edit Material
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock History -->
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0">
+          <i class="bi bi-clock-history me-2"></i>Stock History
+        </h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead style="background: #f5f5f5">
+              <tr>
+                <th class="ps-4">Type</th>
+                <th>Quantity</th>
+                <th>Date</th>
+                <th>By</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in stock_history %}
+              <tr>
+                <td class="ps-4">
+                  {% if entry.entry_type == 'in' %}
+                  <span class="badge bg-success">IN</span>
+                  {% else %}
+                  <span class="badge bg-danger">OUT</span>
+                  {% endif %}
+                </td>
+                <td>{{ entry.quantity }} {{ material.unit }}</td>
+                <td>{{ entry.date|date:"d M Y, h:i A" }}</td>
+                <td>{{ entry.created_by.username|default:"—" }}</td>
+                <td>{{ entry.notes|default:"—" }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">
+                  <i class="bi bi-inbox me-2"></i>No stock history yet!
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+web: gunicorn skyparc_project.wsgi:application

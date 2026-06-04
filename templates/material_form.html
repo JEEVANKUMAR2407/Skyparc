@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block page_title %}{% if material %}Edit Material{% else %}Add Material{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    {% if material %}Edit: {{ material.name }}{% else %}Add New Material{% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Material Name *</label>
+                            <input type="text" name="name" class="form-control" value="{{ material.name|default:'' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Category *</label>
+                            <select name="category" class="form-select" required>
+                                {% for val, label in categories %}
+                                <option value="{{ val }}" {% if material.category == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Quantity *</label>
+                            <input type="number" name="quantity" class="form-control" value="{{ material.quantity|default:'0' }}" step="1" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Unit *</label>
+                            <input type="text" name="unit" class="form-control" placeholder="kg, pcs, meters..." value="{{ material.unit|default:'' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Minimum Stock *</label>
+                            <input type="number" name="minimum_stock" class="form-control" value="{{ material.minimum_stock|default:'0' }}" step="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Cost Per Unit (₹) *</label>
+                            <input type="number" name="cost_per_unit" class="form-control" value="{{ material.cost_per_unit|default:'0' }}" step="0.01" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Location</label>
+                            <input type="text" name="location" class="form-control" placeholder="Warehouse A, Shelf 3..." value="{{ material.location|default:'' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" class="form-control" rows="3">{{ material.description|default:'' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Photo</label>
+                            <input type="file" name="photo" class="form-control" accept="image/*">
+                            {% if material.photo %}
+                            <small class="text-muted">Current photo exists. Upload new to replace.</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-12 mt-2">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-check-circle me-2"></i>
+                                {% if material %}Update Material{% else %}Add Material{% endif %}
+                            </button>
+                            <a href="{% url 'material_list' %}" class="btn btn-outline-secondary ms-2">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
